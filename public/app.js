@@ -22,10 +22,13 @@
   const cv = $('#field'), g = cv.getContext('2d');
   const H = 640, DECK = 560;           // canvas height, top of the boardwalk deck
   const SRC_Y = 40;                     // skyline images are 759x501, drawn at 2x; this is the top crop
-  let W = cv.width;
+  let W = 1518, K = 1;                  // W: scene width in design units; K: canvas pixels per unit
   function fit() {
-    const w = innerWidth < 720 ? 1000 : 1518;
-    if (cv.width !== w || cv.height !== H) { cv.width = w; cv.height = H; W = w; }
+    // draw at the screen's real resolution so nothing gets resampled by the browser
+    W = innerWidth < 720 ? 1000 : 1518;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cw = Math.round((cv.clientWidth || 950) * dpr);
+    cv.width = cw; cv.height = Math.round(cw * H / W); K = cw / W;
   }
   fit(); addEventListener('resize', fit);
   let party = [];                       // robot sheet keys, in party order
@@ -41,6 +44,7 @@
     return 'night';
   }
   const TINT = { dawn: 'rgba(255,140,170,.16)', day: 'rgba(0,0,0,0)', dusk: 'rgba(255,120,60,.16)', night: 'rgba(16,24,80,.45)' };
+  const HAZE = { dawn: 'rgba(255,220,235,.10)', day: 'rgba(220,235,255,.12)', dusk: 'rgba(255,200,170,.08)', night: 'rgba(10,16,60,.18)' };
   let curPhase = phase(), prevPhase = curPhase, fadeStart = 0;
   setInterval(() => { const p = phase(); if (p !== curPhase) { prevPhase = curPhase; curPhase = p; fadeStart = performance.now(); } }, 60000);
 
@@ -48,9 +52,9 @@
     const img = Art.sky(key);
     if (!img) return;
     g.globalAlpha = alpha;
-    g.imageSmoothingEnabled = false;
     // center the skyline horizontally, 2x scale
     const sx = Math.max(0, (img.width * 2 - W) / 2) / 2;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(img, sx, SRC_Y, W / 2, H / 2, 0, 0, W, H);
     g.globalAlpha = 1;
   }
@@ -82,6 +86,8 @@
   function drawSheet(key, frame, x, baseline) {
     const s = Art.sheet(key);
     if (!s.img) return 0;
+    g.fillStyle = 'rgba(30,15,5,.35)';
+    g.beginPath(); g.ellipse(x + s.fw / 2, DECK + 14, s.fw * 0.38, 7, 0, 0, Math.PI * 2); g.fill();
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(s.img, frame * s.fw, 0, s.fw, s.fh, Math.round(x), Math.round(baseline - s.fh), s.fw, s.fh);
     return s.fw;
@@ -107,9 +113,11 @@
   Art.load().then(() => { ready = true; });
   function loop(t) {
     if (ready) {
+      g.setTransform(K, 0, 0, K, 0, 0);
       const k = fadeStart ? Math.min(1, (t - fadeStart) / 4000) : 1;
       if (k < 1) drawSky(prevPhase, 1);
       drawSky(curPhase, k);
+      g.fillStyle = HAZE[curPhase]; g.fillRect(0, 0, W, H);
       drawBoardwalk(t, TINT[curPhase]);
       drawWalkers(t);
     }
