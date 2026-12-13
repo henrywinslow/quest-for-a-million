@@ -19,8 +19,8 @@ const Event = z.object({
   count: z.number().nullable().describe('revenue only: number of NEW paying customers in this revenue'),
   name: z.string().nullable().describe('agent name, for agent events and workflow_automated'),
   job: z.string().nullable().describe('agent_recruited only: RPG-flavored job title, e.g. "Scout of Leads"'),
-  cls: z.enum(['knight', 'mage', 'scout', 'scribe', 'merchant', 'bard', 'healer', 'tinker']).nullable()
-    .describe('agent_recruited only: the sprite class that best fits the job'),
+  cls: z.enum(['steel', 'android', 'rusty', 'red', 'alien', 'golem', 'skeleton', 'screen']).nullable()
+    .describe('agent_recruited only: the robot sprite that best fits the job. Prefer one not already used in the party.'),
   scope: z.string().nullable().describe('agent_recruited only: what the agent is responsible for'),
   metric: z.string().nullable().describe('agent_recruited only: the one metric it is judged on'),
   text: z.string().nullable().describe('short description of the event; for agent_stat, the metric reading, e.g. "42 leads/wk"'),
@@ -42,7 +42,8 @@ Extract only what the entry actually says happened. Never invent revenue, custom
 Event types:
 - revenue: money actually received. amount in dollars. count = new paying customers (0 if repeat customers or unknown).
 - ship: something shipped or released this week (a page, product, feature, offer, post). One event per distinct thing shipped.
-- agent_recruited: a new AI agent was set up and joins the party. Give it a short name (use Henry's name for it if he gives one), an RPG-flavored job title, the closest sprite class, a one-line scope, and one metric.
+- agent_recruited: a new AI agent was set up and joins the party. Give it a short name (use Henry's name for it if he gives one), an RPG-flavored job title, a robot sprite, a one-line scope, and one metric.
+  Robot sprites: steel (classic grey robot with antenna, dependable all-rounder), android (sleek white humanoid, polished front-of-house work like sales or writing), rusty (scrappy brown bot, research and scraping), red (red-and-white bot with a visor, outreach and energy), alien (lavender bot with a pointed head, analysis and strategy), golem (big olive mech, heavy lifting and infrastructure), skeleton (robot skeleton, cost-cutting and cleanup), screen (friendly bot with a smiling screen face, customer support and chat).
 - agent_stat: Henry reports a number for an existing agent's metric.
 - workflow_automated: a workflow now runs without Henry doing it by hand. name = the agent that runs it, if known.
 - workflow_30_days: Henry says a workflow has run for 30 days without him touching it.
@@ -69,7 +70,7 @@ export async function onRequestPost({ request, env }) {
     entry_date: body.date || today,
     revenue_so_far: `$${(state.gold / 100).toLocaleString('en-US')}`,
     status: state.status,
-    party: state.party.map((a) => ({ name: a.name, job: a.job, metric: a.metric })),
+    party: state.party.map((a) => ({ name: a.name, job: a.job, metric: a.metric, robot: a.cls })),
     recent_log: state.log.slice(0, 5).map((l) => `${l.date}: ${l.summary}`),
   };
 

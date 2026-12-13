@@ -60,7 +60,7 @@ button { font: inherit; color: inherit; }
 }
 
 .who { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
-.name { font-size: 24px; font-weight: 600; letter-spacing: .06em; }
+.name { font-size: 24px; font-weight: 600; letter-spacing: .02em; }
 .klass { color: var(--dim); }
 .row { display: flex; justify-content: space-between; align-items: baseline; }
 .row .k { color: var(--dim); }
@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; }
 /* Party */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
 .card { display: flex; gap: 10px; background: rgba(10,15,48,.45); border: 2px solid #4a5cc8; border-radius: 6px; padding: 8px; }
-.card canvas { image-rendering: pixelated; width: 48px; height: 75px; flex: none; }
+.card canvas { height: 84px; width: auto; flex: none; }
 .card .cn { font-weight: 600; }
 .card .cj { color: var(--gold); font-size: 15px; }
 .card .cs { color: var(--mute); font-size: 13px; margin-top: 2px; }
@@ -100,7 +100,8 @@ button { font: inherit; color: inherit; }
 /* Badges */
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .badge { display: flex; gap: 8px; align-items: center; background: rgba(10,15,48,.45); border: 2px solid #4a5cc8; border-radius: 6px; padding: 6px 8px; cursor: default; }
-.badge canvas { width: 36px; height: 36px; image-rendering: pixelated; flex: none; }
+.badge .icon { flex: none; display: block; width: 40px; height: 40px; }
+.icon canvas, .icon img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
 .badge .bn { font-size: 15px; line-height: 1.15; }
 .badge .bd { font-size: 12px; color: var(--mute); }
 
@@ -120,7 +121,7 @@ button { font: inherit; color: inherit; }
 /* Celebration banner */
 .banner { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); min-width: 280px; max-width: 90vw; text-align: center; z-index: 10; cursor: pointer; animation: pop .25s steps(4); }
 .banner b { display: block; color: var(--gold); font-size: 26px; font-weight: 600; margin: 4px 0; }
-.banner .b-icon canvas { width: 60px; height: 60px; image-rendering: pixelated; }
+.banner .b-icon .icon { display: inline-block; width: 64px; height: 64px; }
 .banner .b-more { margin-top: 6px; animation: bob .6s steps(2) infinite; font-size: 12px; }
 @keyframes bob { 50% { transform: translateY(3px); } }
 @keyframes pop { from { transform: translateX(-50%) scale(.6); } to { transform: translateX(-50%) scale(1); } }

@@ -18,85 +18,101 @@
   Sound.onChange(paintSnd);
   sndBtn.addEventListener('click', () => Sound.toggle());
 
-  /* ---------- the field: hero and party marching across a scrolling landscape ---------- */
+  /* ---------- the field: Henry and the party marching along the Lady Bird Lake boardwalk ---------- */
   const cv = $('#field'), g = cv.getContext('2d');
-  g.imageSmoothingEnabled = false;
+  const H = 640, DECK = 560;           // canvas height, top of the boardwalk deck
+  const SRC_Y = 40;                     // skyline images are 759x501, drawn at 2x; this is the top crop
   let W = cv.width;
-  const H = cv.height, GROUND = 88;
-  function fit() { const w = innerWidth < 720 ? 210 : 320; if (cv.width !== w) { cv.width = w; W = w; g.imageSmoothingEnabled = false; } }
+  function fit() {
+    const w = innerWidth < 720 ? 1000 : 1518;
+    if (cv.width !== w || cv.height !== H) { cv.width = w; cv.height = H; W = w; }
+  }
   fit(); addEventListener('resize', fit);
-  const heroFrames = Art.heroFrames();
-  const hs = Art.heroSize();
-  let partyFrames = [];
+  let party = [];                       // robot sheet keys, in party order
 
-  // deterministic pseudo-random for scenery
-  const rnd = (i) => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
+  // Time of day in Austin (same zone as Chicago)
+  const forced = new URLSearchParams(location.search).get('time'); // preview: ?time=dawn|day|dusk|night
+  function phase() {
+    if (['dawn', 'day', 'dusk', 'night'].includes(forced)) return forced;
+    const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hour12: false }).format(new Date())) % 24;
+    if (h >= 6 && h < 9) return 'dawn';
+    if (h >= 9 && h < 17) return 'day';
+    if (h >= 17 && h < 20) return 'dusk';
+    return 'night';
+  }
+  const TINT = { dawn: 'rgba(255,140,170,.16)', day: 'rgba(0,0,0,0)', dusk: 'rgba(255,120,60,.16)', night: 'rgba(16,24,80,.45)' };
+  let curPhase = phase(), prevPhase = curPhase, fadeStart = 0;
+  setInterval(() => { const p = phase(); if (p !== curPhase) { prevPhase = curPhase; curPhase = p; fadeStart = performance.now(); } }, 60000);
 
-  function drawScene(t) {
-    const sky = g.createLinearGradient(0, 0, 0, GROUND);
-    sky.addColorStop(0, '#3a58c8'); sky.addColorStop(0.6, '#7aa0f0'); sky.addColorStop(1, '#c8d8ff');
-    g.fillStyle = sky; g.fillRect(0, 0, W, GROUND);
+  function drawSky(key, alpha) {
+    const img = Art.sky(key);
+    if (!img) return;
+    g.globalAlpha = alpha;
+    g.imageSmoothingEnabled = false;
+    // center the skyline horizontally, 2x scale
+    const sx = Math.max(0, (img.width * 2 - W) / 2) / 2;
+    g.drawImage(img, sx, SRC_Y, W / 2, H / 2, 0, 0, W, H);
+    g.globalAlpha = 1;
+  }
 
-    // clouds
-    g.fillStyle = '#f4f8ff';
-    for (let i = 0; i < 6; i++) {
-      const x = ((rnd(i) * 520 - t * 0.004) % 520 + 520) % 520 - 100;
-      const y = 8 + rnd(i + 9) * 26;
-      g.fillRect(Math.round(x), Math.round(y), 26, 5); g.fillRect(Math.round(x) + 5, Math.round(y) - 3, 14, 3);
+  const BLK = 5; // one art pixel, matching the sprites
+  function block(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x / BLK) * BLK, y, w, h); }
+
+  function drawBoardwalk(t, tint) {
+    const off = (t * 0.06) % 120;      // planks scroll left as the party marches right
+    // railing behind the party
+    for (let x = -120; x < W + 120; x += 120) {
+      const px = x - off;
+      block(px, DECK - 95, 15, 95, '#5a3418');
+      block(px + 5, DECK - 95, 5, 95, '#8a5a30');
     }
-    // far mountains
-    const off1 = t * 0.006;
-    g.fillStyle = '#5068b8';
-    for (let x = 0; x < W; x++) {
-      const wx = x + off1;
-      const h = 22 + Math.round(10 * Math.sin(wx / 23) + 6 * Math.sin(wx / 9.3));
-      g.fillRect(x, GROUND - 14 - h, 1, h + 14);
-    }
-    // near hills
-    const off2 = t * 0.014;
-    g.fillStyle = '#3c8a4a';
-    for (let x = 0; x < W; x++) {
-      const wx = x + off2;
-      const h = 10 + Math.round(5 * Math.sin(wx / 17) + 3 * Math.sin(wx / 7.1));
-      g.fillRect(x, GROUND - h, 1, h);
-    }
-    g.fillStyle = '#2c6a38';
-    for (let x = 0; x < W; x += 1) {
-      const wx = Math.floor(x + off2);
-      if (rnd(wx) > 0.93) { g.fillRect(x, GROUND - 14 - Math.floor(rnd(wx + 1) * 6), 3, 8); }
-    }
-    // ground: grass edge and path
-    const off3 = Math.floor(t * 0.03);
-    g.fillStyle = '#58b048'; g.fillRect(0, GROUND, W, 3);
-    g.fillStyle = '#c8a060'; g.fillRect(0, GROUND + 3, W, H - GROUND - 3);
-    g.fillStyle = '#a87e44';
-    for (let x = -16; x < W + 16; x += 16) {
-      const wx = x - (off3 % 16);
-      g.fillRect(wx, GROUND + 6, 4, 1); g.fillRect(wx + 9, GROUND + 9, 3, 1);
-    }
-    g.fillStyle = '#3c8a3a';
-    for (let x = -8; x < W + 8; x += 8) { const wx = x - (off3 % 8); g.fillRect(wx, GROUND - 1, 1, 1); g.fillRect(wx + 4, GROUND - 2, 1, 2); }
+    g.fillStyle = '#6a4020'; g.fillRect(0, DECK - 85, W, 10);
+    g.fillStyle = '#a06a3a'; g.fillRect(0, DECK - 85, W, 5);
+    // deck
+    g.fillStyle = '#b07a48'; g.fillRect(0, DECK, W, 30);
+    g.fillStyle = '#c8905a'; g.fillRect(0, DECK, W, 5);
+    for (let x = -40; x < W + 40; x += 40) { g.fillStyle = '#8a5a32'; g.fillRect(Math.round(x - (off % 40)), DECK + 5, 5, 25); }
+    g.fillStyle = '#5a3418'; g.fillRect(0, DECK + 30, W, 15);
+    g.fillStyle = '#3a2010'; g.fillRect(0, DECK + 45, W, 5);
+    // pilings into the water
+    for (let x = -120; x < W + 120; x += 120) { const px = Math.round(x - off + 50); g.fillStyle = '#3a2010'; g.fillRect(px, DECK + 50, 20, H - DECK - 50); g.fillStyle = '#5a3418'; g.fillRect(px + 5, DECK + 50, 5, H - DECK - 50); }
+    if (tint) { g.fillStyle = tint; g.fillRect(0, DECK - 95, W, H - DECK + 95); }
+  }
+
+  function drawSheet(key, frame, x, baseline) {
+    const s = Art.sheet(key);
+    if (!s.img) return 0;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(s.img, frame * s.fw, 0, s.fw, s.fh, Math.round(x), Math.round(baseline - s.fh), s.fw, s.fh);
+    return s.fw;
   }
 
   function drawWalkers(t) {
     const f = Math.floor(t / 170) % 4;
-    const bob = f % 2 ? -1 : 0;
-    const heroX = Math.round(W * 0.62);
-    // party trails behind the hero (to the left), drawn at 2x so they stand about as tall
-    const maxShown = Math.min(partyFrames.length, Math.floor((heroX - 10) / 38));
-    for (let i = maxShown - 1; i >= 0; i--) {
-      const fr = partyFrames[i][(f + i + 1) % 4];
-      const pb = (f + i + 1) % 2 ? -1 : 0;
-      const x = heroX - 34 - i * 38;
-      g.drawImage(fr, x, GROUND + 2 - fr.height * 2 + pb, fr.width * 2, fr.height * 2);
+    const heroX = Math.round(W * 0.6);
+    const bob = f % 2 ? -5 : 0;
+    // party follows to the left, nearest first; as many as fit
+    let x = heroX - 20;
+    for (let i = 0; i < party.length; i++) {
+      const s = Art.sheet(party[i]);
+      x -= s.fw * 0.92;
+      if (x < -s.fw * 0.3) break;
+      const pf = (f + i + 1) % 4;
+      drawSheet(party[i], pf, x, DECK + 12 + (pf % 2 ? -5 : 0));
     }
-    const hf = heroFrames[f];
-    g.drawImage(hf, heroX, GROUND + 2 - hs.h + bob);
+    drawSheet('hero', f, heroX, DECK + 12 + bob);
   }
 
+  let ready = false;
+  Art.load().then(() => { ready = true; });
   function loop(t) {
-    drawScene(t);
-    drawWalkers(t);
+    if (ready) {
+      const k = fadeStart ? Math.min(1, (t - fadeStart) / 4000) : 1;
+      if (k < 1) drawSky(prevPhase, 1);
+      drawSky(curPhase, k);
+      drawBoardwalk(t, TINT[curPhase]);
+      drawWalkers(t);
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -130,7 +146,7 @@
   function render(s) {
     S = s;
     $('#dayTag').textContent = dayTag();
-    $('#heroName').textContent = (s.hero.name || 'Henry').toUpperCase();
+    $('#heroName').textContent = s.hero.name || 'Henry';
     $('#heroTitle').textContent = s.hero.title || '';
     $('#lv').textContent = s.level;
     if (s.nextLevelXp == null) {
@@ -155,7 +171,7 @@
     $('#qGoal').textContent = s.status.goal;
 
     // party
-    partyFrames = s.party.map((a) => Art.partyFrames(a.cls));
+    party = s.party.map((a, i) => Art.robotFor(a.cls, i));
     $('#partyCount').textContent = s.party.length ? s.party.length : '';
     const cards = $('#partyCards');
     cards.innerHTML = '';
@@ -165,10 +181,14 @@
     s.party.forEach((a, i) => {
       const el = document.createElement('div');
       el.className = 'card';
-      const c = Art.partyFrames(a.cls)[0];
       const big = document.createElement('canvas');
-      big.width = c.width; big.height = c.height;
-      big.getContext('2d').drawImage(c, 0, 0);
+      const key = Art.robotFor(a.cls, i);
+      Art.load().then(() => {
+        const sh = Art.sheet(key);
+        if (!sh.img) return;
+        big.width = sh.fw; big.height = sh.fh;
+        big.getContext('2d').drawImage(sh.img, 0, 0, sh.fw, sh.fh, 0, 0, sh.fw, sh.fh);
+      });
       el.appendChild(big);
       const info = document.createElement('div');
       info.innerHTML = `<div class="cn">${esc(a.name)}</div><div class="cj">${esc(a.job)}</div>
@@ -188,7 +208,7 @@
       const el = document.createElement('div');
       el.className = 'badge';
       el.title = b.desc;
-      el.appendChild(Art.icon(b.icon, 1));
+      el.appendChild(Art.icon(b.icon));
       const t = document.createElement('div');
       t.innerHTML = `<div class="bn">${esc(b.name)}</div><div class="bd">${esc(b.desc)}</div>`;
       el.appendChild(t);
@@ -233,7 +253,7 @@
     $('#bTitle').textContent = n.title;
     $('#bText').textContent = n.text;
     const ic = $('#bIcon'); ic.innerHTML = '';
-    if (n.icon) ic.appendChild(Art.icon(n.icon, 1));
+    if (n.icon) ic.appendChild(Art.icon(n.icon));
     el.classList.remove('hidden');
     el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     Sound.sfx(n.sfx);
