@@ -14,9 +14,10 @@ Henry's SNES-style status screen for the 2027 goal: $1,000,000 in revenue.
 
 ## Cloudflare settings
 
-- Build command: `npm install`. Build output directory: `public`.
-- KV binding: `QUEST`.
-- Secrets: `JOURNAL_PASSWORD`, `ANTHROPIC_API_KEY`.
+Runs as a Cloudflare Worker with static assets, configured in `wrangler.jsonc`:
+`worker.js` routes `/api/*` to the handlers in `functions/api/` and serves everything else from `public/`.
+The KV binding `QUEST` lives in `wrangler.jsonc` (dashboard bindings would be overwritten on deploy).
+Secrets set in the dashboard: `JOURNAL_PASSWORD`, `ANTHROPIC_API_KEY`.
 
 ## Changing things
 
@@ -26,4 +27,4 @@ Henry's SNES-style status screen for the 2027 goal: $1,000,000 in revenue.
 
 ## Local dev
 
-`.dev.vars` with `JOURNAL_PASSWORD=...` and `ANTHROPIC_API_KEY=...`, then `npm run dev`.
+`.dev.vars` with `JOURNAL_PASSWORD=...` and `ANTHROPIC_API_KEY=...`, then `npx wrangler dev`.
