@@ -77,7 +77,57 @@
     s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + 0.02);
   }
 
-  function startMusic() {
+  /* ---------- Henry's soundtrack (audio/theme.mp3, audio/levelup.mp3) ---------- */
+  const files = {};
+  function loadFile(name) {
+    if (files[name] !== undefined) return files[name];
+    return (files[name] = fetch(`/audio/${name}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((b) => new Promise((res, rej) => AC.decodeAudioData(b, res, rej)))
+      .catch(() => null));
+  }
+  let themeOn = false, themeTimer = null, themeNodes = [];
+  const XFADE = 1.0; // seconds of overlap between the end of the song and its restart
+  function playThemeFrom(buf, t) {
+    const src = AC.createBufferSource(), g = AC.createGain();
+    src.buffer = buf; src.connect(g); g.connect(musicGain);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.05);
+    const end = t + buf.duration;
+    g.gain.setValueAtTime(1, end - XFADE); g.gain.linearRampToValueAtTime(0, end);
+    src.start(t); src.stop(end + 0.05);
+    themeNodes.push({ src, g });
+    themeNodes = themeNodes.slice(-2);
+    themeTimer = setTimeout(() => { if (themeOn) playThemeFrom(buf, end - XFADE); }, Math.max(0, (end - XFADE - AC.currentTime - 2) * 1000));
+  }
+  async function startTheme() {
+    const buf = await loadFile('theme');
+    if (!buf || !on) return false;
+    if (themeOn) return true;
+    themeOn = true;
+    musicGain.gain.value = 0.9;
+    playThemeFrom(buf, AC.currentTime + 0.05);
+    return true;
+  }
+  function stopTheme() {
+    themeOn = false; clearTimeout(themeTimer);
+    themeNodes.forEach(({ src, g }) => { try { g.gain.setTargetAtTime(0, AC.currentTime, 0.15); src.stop(AC.currentTime + 0.8); } catch {} });
+    themeNodes = [];
+  }
+  function duck(seconds) {
+    if (!musicGain) return;
+    const t = AC.currentTime;
+    musicGain.gain.cancelScheduledValues(t);
+    musicGain.gain.setTargetAtTime(0.2, t, 0.05);
+    musicGain.gain.setTargetAtTime(themeOn ? 0.9 : 0.45, t + seconds, 0.3);
+  }
+
+  async function startMusic() {
+    if (!ensure()) return;
+    if (await startTheme()) return;
+    startChiptune();
+  }
+
+  function startChiptune() {
     if (!ensure() || timer) return;
     step = 0; nextT = AC.currentTime + 0.15;
     const stepDur = 60 / SONG.bpm / 2;
@@ -100,11 +150,19 @@
     }, 60);
   }
 
-  function stopMusic() { clearInterval(timer); timer = null; }
+  function stopMusic() { clearInterval(timer); timer = null; if (AC) stopTheme(); }
+
+  async function playFile(name, fallback) {
+    const buf = await loadFile(name);
+    if (!buf) return fallback && fallback();
+    duck(buf.duration);
+    const src = AC.createBufferSource(); src.buffer = buf; src.connect(sfxGain); src.start();
+  }
 
   const SFX = {
     blip() { tone(sfxGain, 'pulse', hz(84), AC.currentTime, 0.03, 0.06, { a: 0.001, r: 0.01 }); },
-    levelup() {
+    levelup() { playFile('levelup', chipLevelup); },
+    chipLevelup() {
       const t = AC.currentTime;
       [[67, 0], [71, 0.1], [74, 0.2], [79, 0.3], [74, 0.45], [79, 0.55], [83, 0.7]].forEach(([n, d], i, arr) =>
         tone(sfxGain, 'pulse', hz(n), t + d, i === arr.length - 1 ? 0.9 : 0.12, 0.12, { vib: i === arr.length - 1 }));
@@ -115,6 +173,8 @@
       [74, 78, 81, 86].forEach((n, i) => tone(sfxGain, 'pulse', hz(n), t + i * 0.07, i === 3 ? 0.4 : 0.1, 0.11, { vib: i === 3 }));
     },
   };
+
+  function chipLevelup() { SFX.chipLevelup(); }
 
   window.Sound = {
     get on() { return on; },
