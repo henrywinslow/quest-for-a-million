@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quest for a Million</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="title">QUEST FOR A MILLION</div>
+    <nav class="tabs">
+      <button class="tab sel" data-view="status">Status</button>
+      <button class="tab" data-view="log">Quest Log</button>
+    </nav>
+    <button id="snd" class="snd" title="Music and sound effects">♪ off</button>
+  </header>
+
+  <div class="field-wrap win">
+    <canvas id="field" width="320" height="100"></canvas>
+    <div class="field-tag" id="dayTag"></div>
+  </div>
+
+  <main id="view-status" class="view">
+    <section class="win status">
+      <div class="who">
+        <div class="name" id="heroName">HENRY</div>
+        <div class="klass" id="heroTitle">Founder</div>
+      </div>
+      <div class="row lv"><span class="k">LV</span><span class="v big" id="lv">1</span></div>
+      <div class="row"><span class="k">XP</span><span class="v" id="xpText">0 / 24</span></div>
+      <div class="bar xp"><i id="xpBar"></i></div>
+      <div class="row gold-row"><span class="k gold">GOLD</span><span class="v big gold" id="gold">$0</span></div>
+      <div class="bar goldbar"><i id="goldBar"></i>
+        <span class="tick" style="left:10%"></span><span class="tick" style="left:25%"></span>
+        <span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span>
+      </div>
+      <div class="row small"><span class="k">to $1,000,000</span><span class="v" id="goldPct">0%</span></div>
+      <div class="stats">
+        <div><b id="sCust">0</b><span>customers</span></div>
+        <div><b id="sShip">0</b><span>ships</span></div>
+        <div><b id="sStreak">0</b><span>wk streak</span></div>
+        <div><b id="sFlow">0</b><span>auto flows</span></div>
+      </div>
+    </section>
+
+    <section class="win quest">
+      <h2>Quest</h2>
+      <div class="q"><div class="qk">Current status</div><div class="qv" id="qCurrent">…</div></div>
+      <div class="q"><div class="qk">Next step</div><div class="qv" id="qNext">…</div></div>
+      <div class="q goal"><div class="qk">Ultimate goal</div><div class="qv" id="qGoal">…</div></div>
+    </section>
+
+    <section class="win party">
+      <h2>Party <span class="count" id="partyCount"></span></h2>
+      <div class="cards" id="partyCards"></div>
+    </section>
+
+    <section class="win badges">
+      <h2>Badges <span class="count" id="badgeCount"></span></h2>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </section>
+  </main>
+
+  <main id="view-log" class="view hidden">
+    <section class="win log">
+      <h2>Quest Log</h2>
+      <ol id="logList"></ol>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<div id="banner" class="win banner hidden" role="dialog" aria-live="polite">
+  <div class="b-icon" id="bIcon"></div>
+  <b id="bTitle"></b>
+  <div id="bText"></div>
+  <div class="b-more">▼</div>
+</div>
+
+<script src="/art.js"></script>
+<script src="/audio.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

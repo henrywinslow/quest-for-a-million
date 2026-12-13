@@ -1,0 +1,13 @@
+{
+  "name": "quest-for-a-million",
+  "private": true,
+  "description": "Henry's SNES-style progress dashboard for the $1M side quest",
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler pages dev public --kv QUEST"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "zod": "^4.6.7"
+  }
+}
