@@ -56,7 +56,11 @@ button { font: inherit; color: inherit; }
   #view-status { grid-template-columns: 1fr; }
   body { font-size: 16px; }
   .title { font-size: 17px; }
-  .tab, .snd { padding: 3px 8px; font-size: 14px; }
+  .tab, .snd { padding: 3px 8px; font-size: 14px; white-space: nowrap; }
+  .top { flex-wrap: wrap; gap: 8px; }
+  .title { flex-basis: 100%; }
+  .tabs { flex: 1; }
+  .tab.sel::before { content: ''; }
 }
 
 .who { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
@@ -126,3 +130,9 @@ button { font: inherit; color: inherit; }
 .banner .b-more { margin-top: 6px; animation: bob .6s steps(2) infinite; font-size: 12px; }
 @keyframes bob { 50% { transform: translateY(3px); } }
 @keyframes pop { from { transform: translateX(-50%) scale(.6); } to { transform: translateX(-50%) scale(1); } }
+
+.about { max-width: 760px; margin: 0 auto; line-height: 1.55; }
+.about p { margin: 0 0 14px; }
+.about ul { margin: 0 0 14px; padding-left: 0; list-style: none; }
+.about li { padding: 3px 0 3px 22px; position: relative; }
+.about li::before { content: '▶'; position: absolute; left: 0; top: 7px; font-size: 11px; color: var(--gold); }

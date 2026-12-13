@@ -10,6 +10,7 @@
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('sel', x === b));
     $('#view-status').classList.toggle('hidden', b.dataset.view !== 'status');
     $('#view-log').classList.toggle('hidden', b.dataset.view !== 'log');
+    $('#view-about').classList.toggle('hidden', b.dataset.view !== 'about');
     Sound.sfx('blip');
   }));
   const sndBtn = $('#snd');
