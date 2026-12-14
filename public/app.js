@@ -21,8 +21,7 @@
 
   /* ---------- the field: Henry and the party marching along the Lady Bird Lake boardwalk ---------- */
   const cv = $('#field'), g = cv.getContext('2d');
-  const H = 640, DECK = 560;           // canvas height, top of the boardwalk deck
-  const SRC_Y = 40;                     // skyline images are 759x501, drawn at 2x; this is the top crop
+  const H = 640, DECK = 580;           // canvas height; where feet meet the boardwalk deck (deck art starts ~558)
   let W = 1518, K = 1;                  // W: scene width in design units; K: canvas pixels per unit
   function fit() {
     // draw at the screen's real resolution so nothing gets resampled by the browser
@@ -44,51 +43,25 @@
     if (h >= 17 && h < 20) return 'dusk';
     return 'night';
   }
-  const TINT = { dawn: 'rgba(255,140,170,.16)', day: 'rgba(0,0,0,0)', dusk: 'rgba(255,120,60,.16)', night: 'rgba(16,24,80,.45)' };
-  const HAZE = { dawn: 'rgba(255,220,235,.10)', day: 'rgba(220,235,255,.12)', dusk: 'rgba(255,200,170,.08)', night: 'rgba(10,16,60,.18)' };
   let curPhase = phase(), prevPhase = curPhase, fadeStart = 0;
   setInterval(() => { const p = phase(); if (p !== curPhase) { prevPhase = curPhase; curPhase = p; fadeStart = performance.now(); } }, 60000);
 
   function drawSky(key, alpha) {
+    // Henry's skylines (12:5, boardwalk included): fit to height, center horizontally
     const img = Art.sky(key);
     if (!img) return;
+    const sc = H / img.height, dw = img.width * sc;
     g.globalAlpha = alpha;
-    // center the skyline horizontally, 2x scale
-    const sx = Math.max(0, (img.width * 2 - W) / 2) / 2;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(img, sx, SRC_Y, W / 2, H / 2, 0, 0, W, H);
+    g.drawImage(img, Math.round((W - dw) / 2), 0, dw, H);
     g.globalAlpha = 1;
-  }
-
-  const BLK = 5; // one art pixel, matching the sprites
-  function block(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x / BLK) * BLK, y, w, h); }
-
-  function drawBoardwalk(t, tint) {
-    const off = (t * 0.06) % 120;      // planks scroll left as the party marches right
-    // railing behind the party
-    for (let x = -120; x < W + 120; x += 120) {
-      const px = x - off;
-      block(px, DECK - 95, 15, 95, '#5a3418');
-      block(px + 5, DECK - 95, 5, 95, '#8a5a30');
-    }
-    g.fillStyle = '#6a4020'; g.fillRect(0, DECK - 85, W, 10);
-    g.fillStyle = '#a06a3a'; g.fillRect(0, DECK - 85, W, 5);
-    // deck
-    g.fillStyle = '#b07a48'; g.fillRect(0, DECK, W, 30);
-    g.fillStyle = '#c8905a'; g.fillRect(0, DECK, W, 5);
-    for (let x = -40; x < W + 40; x += 40) { g.fillStyle = '#8a5a32'; g.fillRect(Math.round(x - (off % 40)), DECK + 5, 5, 25); }
-    g.fillStyle = '#5a3418'; g.fillRect(0, DECK + 30, W, 15);
-    g.fillStyle = '#3a2010'; g.fillRect(0, DECK + 45, W, 5);
-    // pilings into the water
-    for (let x = -120; x < W + 120; x += 120) { const px = Math.round(x - off + 50); g.fillStyle = '#3a2010'; g.fillRect(px, DECK + 50, 20, H - DECK - 50); g.fillStyle = '#5a3418'; g.fillRect(px + 5, DECK + 50, 5, H - DECK - 50); }
-    if (tint) { g.fillStyle = tint; g.fillRect(0, DECK - 95, W, H - DECK + 95); }
   }
 
   function drawSheet(key, frame, x, baseline) {
     const s = Art.sheet(key);
     if (!s.img) return 0;
     g.fillStyle = 'rgba(30,15,5,.35)';
-    g.beginPath(); g.ellipse(x + s.fw / 2, DECK + 14, s.fw * 0.38, 7, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x + s.fw / 2, DECK + 10, s.fw * 0.38, 7, 0, 0, Math.PI * 2); g.fill();
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(s.img, frame * s.fw, 0, s.fw, s.fh, Math.round(x), Math.round(baseline - s.fh), s.fw, s.fh);
     return s.fw;
@@ -118,8 +91,6 @@
       const k = fadeStart ? Math.min(1, (t - fadeStart) / 4000) : 1;
       if (k < 1) drawSky(prevPhase, 1);
       drawSky(curPhase, k);
-      g.fillStyle = HAZE[curPhase]; g.fillRect(0, 0, W, H);
-      drawBoardwalk(t, TINT[curPhase]);
       drawWalkers(t);
     }
     requestAnimationFrame(loop);
