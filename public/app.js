@@ -57,11 +57,11 @@
     g.globalAlpha = 1;
   }
 
-  function drawSheet(key, frame, x, baseline) {
+  function drawSheet(key, frame, x, baseline, shadow = 1) {
     const s = Art.sheet(key);
     if (!s.img) return 0;
-    g.fillStyle = 'rgba(30,15,5,.35)';
-    g.beginPath(); g.ellipse(x + s.fw / 2, DECK + 10, s.fw * 0.38, 7, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = `rgba(30,15,5,${(0.35 * shadow).toFixed(3)})`;
+    g.beginPath(); g.ellipse(x + s.fw / 2, DECK + 10, s.fw * 0.38 * (0.6 + 0.4 * shadow), 7, 0, 0, Math.PI * 2); g.fill();
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(s.img, frame * s.fw, 0, s.fw, s.fh, Math.round(x), Math.round(baseline - s.fh), s.fw, s.fh);
     return s.fw;
@@ -77,6 +77,12 @@
       const s = Art.sheet(party[i]);
       x -= s.fw * 0.92;
       if (x < -s.fw * 0.3) break;
+      if (s.float) {
+        // hovers above the deck, bobbing gently; feet never touch the boards
+        const lift = 45 + Math.sin(t / 450 + i) * 10;
+        drawSheet(party[i], 0, x, DECK + 12 - lift, 1 - (lift - 35) / 40);
+        continue;
+      }
       const pf = (f + i + 1) % 4;
       drawSheet(party[i], pf, x, DECK + 12 + (pf % 2 ? -5 : 0));
     }

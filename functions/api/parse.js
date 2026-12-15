@@ -19,8 +19,8 @@ const Event = z.object({
   count: z.number().nullable().describe('revenue only: number of NEW paying customers in this revenue'),
   name: z.string().nullable().describe('agent name, for agent events and workflow_automated'),
   job: z.string().nullable().describe('agent_recruited only: RPG-flavored job title, e.g. "Scout of Leads"'),
-  cls: z.enum(['steel', 'android', 'rusty', 'red', 'alien', 'golem', 'skeleton', 'screen']).nullable()
-    .describe('agent_recruited only: the robot sprite that best fits the job. Prefer one not already used in the party.'),
+  cls: z.enum(['valkyrie', 'steel', 'android', 'rusty', 'red', 'alien', 'golem', 'skeleton', 'screen']).nullable()
+    .describe('agent_recruited only: the sprite for this agent. Use the custom art made for it; never one already in the party.'),
   scope: z.string().nullable().describe('agent_recruited only: what the agent is responsible for'),
   metric: z.string().nullable().describe('agent_recruited only: the one metric it is judged on'),
   text: z.string().nullable().describe('short description of the event; for agent_stat, the metric reading, e.g. "42 leads/wk"'),
@@ -43,7 +43,8 @@ Event types:
 - revenue: money actually received. amount in dollars. count = new paying customers (0 if repeat customers or unknown).
 - ship: something shipped or released this week (a page, product, feature, offer, post). One event per distinct thing shipped.
 - agent_recruited: a new AI agent was set up and joins the party. Give it a short name (use Henry's name for it if he gives one), an RPG-flavored job title, a robot sprite, a one-line scope, and one metric.
-  Robot sprites: steel (classic grey robot with antenna, dependable all-rounder), android (sleek white humanoid, polished front-of-house work like sales or writing), rusty (scrappy brown bot, research and scraping), red (red-and-white bot with a visor, outreach and energy), alien (lavender bot with a pointed head, analysis and strategy), golem (big olive mech, heavy lifting and infrastructure), skeleton (robot skeleton, cost-cutting and cleanup), screen (friendly bot with a smiling screen face, customer support and chat).
+  Sprites: Henry draws custom art for each new agent. Custom art not yet used: valkyrie (winged robot valkyrie in blue and gold armor with purple wings; she floats). Use custom art that isn't in the party yet for the new agent, even if the job doesn't obviously match. Only when no custom art is left, fall back to a stock robot: steel, android, rusty, red, alien, golem, skeleton, screen.
+  Use the exact name Henry gives the agent.
 - agent_stat: Henry reports a number for an existing agent's metric.
 - workflow_automated: a workflow now runs without Henry doing it by hand. name = the agent that runs it, if known.
 - workflow_30_days: Henry says a workflow has run for 30 days without him touching it.
