@@ -136,3 +136,4 @@ button { font: inherit; color: inherit; }
 .about ul { margin: 0 0 14px; padding-left: 0; list-style: none; }
 .about li { padding: 3px 0 3px 22px; position: relative; }
 .about li::before { content: '▶'; position: absolute; left: 0; top: 7px; font-size: 11px; color: var(--gold); }
+.card img.portrait { width: 84px; height: 84px; flex: none; border: 2px solid #e8ecff; border-radius: 4px; image-rendering: pixelated; }

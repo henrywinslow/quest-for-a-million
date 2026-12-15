@@ -19,7 +19,7 @@ const Event = z.object({
   count: z.number().nullable().describe('revenue only: number of NEW paying customers in this revenue'),
   name: z.string().nullable().describe('agent name, for agent events and workflow_automated'),
   job: z.string().nullable().describe('agent_recruited only: RPG-flavored job title, e.g. "Scout of Leads"'),
-  cls: z.enum(['valkyrie', 'steel', 'android', 'rusty', 'red', 'alien', 'golem', 'skeleton', 'screen']).nullable()
+  cls: z.enum(['valkyrie', 'locke', 'robo', 'steel', 'android', 'rusty', 'red', 'alien', 'golem', 'skeleton', 'screen']).nullable()
     .describe('agent_recruited only: the sprite for this agent. Use the custom art made for it; never one already in the party.'),
   scope: z.string().nullable().describe('agent_recruited only: what the agent is responsible for'),
   metric: z.string().nullable().describe('agent_recruited only: the one metric it is judged on'),
@@ -43,7 +43,7 @@ Event types:
 - revenue: money actually received. amount in dollars. count = new paying customers (0 if repeat customers or unknown).
 - ship: something shipped or released this week (a page, product, feature, offer, post). One event per distinct thing shipped.
 - agent_recruited: a new AI agent was set up and joins the party. Give it a short name (use Henry's name for it if he gives one), an RPG-flavored job title, a robot sprite, a one-line scope, and one metric.
-  Sprites: Henry draws custom art for each new agent. Custom art not yet used: valkyrie (winged robot valkyrie in blue and gold armor with purple wings; she floats). Use custom art that isn't in the party yet for the new agent, even if the job doesn't obviously match. Only when no custom art is left, fall back to a stock robot: steel, android, rusty, red, alien, golem, skeleton, screen.
+  Sprites: Henry draws custom art for each new agent. Custom art: valkyrie (winged robot valkyrie in blue and gold armor with purple wings; she floats), locke (robot rogue with a blue bandana, blond hair, a jacket and a dagger; made for the agent named Locke), robo (round brass-yellow steam robot with a smokestack and an arm cannon; made for the agent named Robo). Use the custom art made for that agent (match by name), or else custom art that isn't in the party yet, even if the job doesn't obviously match. Only when no custom art is left, fall back to a stock robot: steel, android, rusty, red, alien, golem, skeleton, screen.
   Use the exact name Henry gives the agent.
 - agent_stat: Henry reports a number for an existing agent's metric.
 - workflow_automated: a workflow now runs without Henry doing it by hand. name = the agent that runs it, if known.

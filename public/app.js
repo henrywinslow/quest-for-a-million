@@ -167,9 +167,11 @@
     s.party.forEach((a, i) => {
       const el = document.createElement('div');
       el.className = 'card';
-      const big = document.createElement('canvas');
       const key = Art.robotFor(a.cls, i);
-      Art.load().then(() => {
+      const pic = Art.sheet(key).portrait;
+      const big = document.createElement(pic ? 'img' : 'canvas');
+      if (pic) { big.src = pic; big.alt = ''; big.className = 'portrait'; }
+      else Art.load().then(() => {
         const sh = Art.sheet(key);
         if (!sh.img) return;
         big.width = sh.fw; big.height = sh.fh;
