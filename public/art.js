@@ -3,7 +3,7 @@
      Each character sheet has 4 marching frames side by side (stand, left leg up, stand, right leg up).
    - Badge icons: if public/img/badges/<icon>.png exists it is used; otherwise a placeholder pixel icon below. */
 
-const SPRITES = {"hero": {"w": 103, "h": 280}, "robots": {"valkyrie": {"w": 207, "h": 225, "float": true, "portrait": true}, "locke": {"w": 107, "h": 222, "portrait": true}, "robo": {"w": 136, "h": 228, "portrait": true}, "steel": {"w": 123, "h": 228}, "android": {"w": 158, "h": 215}, "rusty": {"w": 122, "h": 221}, "red": {"w": 119, "h": 228}, "alien": {"w": 106, "h": 219}, "golem": {"w": 155, "h": 219}, "skeleton": {"w": 112, "h": 220}, "screen": {"w": 122, "h": 225}}};
+const SPRITES = {"hero": {"w": 103, "h": 280}, "robots": {"valkyrie": {"w": 159, "h": 173, "float": true, "portrait": true}, "locke": {"w": 144, "h": 300, "portrait": true}, "robo": {"w": 184, "h": 309, "portrait": true}, "steel": {"w": 123, "h": 228}, "android": {"w": 158, "h": 215}, "rusty": {"w": 122, "h": 221}, "red": {"w": 119, "h": 228}, "alien": {"w": 106, "h": 219}, "golem": {"w": 155, "h": 219}, "skeleton": {"w": 112, "h": 220}, "screen": {"w": 122, "h": 225}}};
 const ROBOTS = Object.keys(SPRITES.robots);
 
 /* ---------- badge icons (12x12) ---------- */

@@ -71,11 +71,12 @@
     const f = Math.floor(t / 170) % 4;
     const heroX = Math.round(W * 0.6);
     const bob = f % 2 ? -5 : 0;
-    // party follows to the left, nearest first; as many as fit
-    let x = heroX - 20;
+    // party follows to the left with the same gap between each character, nearest first; as many as fit
+    const GAP = 28;
+    let x = heroX;
     for (let i = 0; i < party.length; i++) {
       const s = Art.sheet(party[i]);
-      x -= s.fw * 0.92;
+      x -= GAP + s.fw;
       if (x < -s.fw * 0.3) break;
       if (s.float) {
         // hovers above the deck, bobbing gently; feet never touch the boards
