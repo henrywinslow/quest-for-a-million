@@ -63,7 +63,8 @@
     g.fillStyle = `rgba(30,15,5,${(0.35 * shadow).toFixed(3)})`;
     g.beginPath(); g.ellipse(x + s.fw / 2, DECK + 10, s.fw * 0.38 * (0.6 + 0.4 * shadow), 7, 0, 0, Math.PI * 2); g.fill();
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(s.img, frame * s.fw, 0, s.fw, s.fh, Math.round(x), Math.round(baseline - s.fh), s.fw, s.fh);
+    const sw = s.img.width / 4; // source frames may be stored larger than drawn
+    g.drawImage(s.img, frame * sw, 0, sw, s.img.height, Math.round(x), Math.round(baseline - s.fh), s.fw, s.fh);
     return s.fw;
   }
 
@@ -176,7 +177,7 @@
         const sh = Art.sheet(key);
         if (!sh.img) return;
         big.width = sh.fw; big.height = sh.fh;
-        big.getContext('2d').drawImage(sh.img, 0, 0, sh.fw, sh.fh, 0, 0, sh.fw, sh.fh);
+        big.getContext('2d').drawImage(sh.img, 0, 0, sh.img.width / 4, sh.img.height, 0, 0, sh.fw, sh.fh);
       });
       el.appendChild(big);
       const info = document.createElement('div');
