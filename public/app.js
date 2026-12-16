@@ -70,25 +70,43 @@
 
   function drawWalkers(t) {
     const f = Math.floor(t / 170) % 4;
-    const heroX = Math.round(W * 0.6);
-    const bob = f % 2 ? -5 : 0;
-    // party follows to the left with the same gap between each character, nearest first; as many as fit
-    const GAP = 28;
-    let x = heroX;
-    for (let i = 0; i < party.length; i++) {
-      const s = Art.sheet(party[i]);
-      x -= GAP + s.fw;
-      if (x < -s.fw * 0.3) break;
-      if (s.float) {
+    // the lineup, left to right: the bots on the boardwalk, then Henry. Equal gaps, centered as a group.
+    const keys = [...lineupKeys(), 'hero'];
+    const sheets = keys.map((k) => Art.sheet(k));
+    const total = sheets.reduce((w, s) => w + s.fw, 0);
+    const gap = Math.max(12, Math.min(60, (W - total) / (keys.length + 1)));
+    let x = Math.round((W - total - gap * (keys.length - 1)) / 2);
+    keys.forEach((k, i) => {
+      const s = sheets[i];
+      if (k === 'hero') {
+        drawSheet('hero', f, x, DECK + 12 + (f % 2 ? -5 : 0));
+      } else if (s.float) {
         // hovers above the deck, bobbing gently; feet never touch the boards
         const lift = 45 + Math.sin(t / 450 + i) * 10;
-        drawSheet(party[i], 0, x, DECK + 12 - lift, 1 - (lift - 35) / 40);
-        continue;
+        drawSheet(k, 0, x, DECK + 12 - lift, 1 - (lift - 35) / 40);
+      } else {
+        const pf = (f + i + 1) % 4;
+        drawSheet(k, pf, x, DECK + 12 + (pf % 2 ? -5 : 0));
       }
-      const pf = (f + i + 1) % 4;
-      drawSheet(party[i], pf, x, DECK + 12 + (pf % 2 ? -5 : 0));
-    }
-    drawSheet('hero', f, heroX, DECK + 12 + bob);
+      x += s.fw + gap;
+    });
+  }
+
+  /* ---------- who walks the boardwalk: Henry plus up to 3 bots. With more than 3 bots,
+     visitors tap a benched card to swap it in (saved on their device). ---------- */
+  const FIELD = 3;
+  let lineup = [];                      // party indices on the boardwalk, longest-serving first
+  function lineupKeys() { return lineup.map((i) => party[i]).filter(Boolean); }
+  function loadLineup(names) {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem('quest-lineup') || '[]'); } catch (e) {}
+    lineup = saved.map((n) => names.indexOf(n)).filter((i) => i >= 0).slice(0, FIELD);
+    for (let i = 0; lineup.length < Math.min(FIELD, names.length); i++) if (!lineup.includes(i)) lineup.push(i);
+  }
+  function swapIn(i, names) {
+    if (lineup.includes(i)) return;
+    lineup = [...lineup.slice(1), i];
+    localStorage.setItem('quest-lineup', JSON.stringify(lineup.map((j) => names[j])));
   }
 
   let ready = false;
@@ -160,6 +178,9 @@
 
     // party
     party = s.party.map((a, i) => Art.robotFor(a.cls, i));
+    const names = s.party.map((a) => a.name);
+    loadLineup(names);
+    const rotating = s.party.length > FIELD;
     $('#partyCount').textContent = s.party.length ? s.party.length : '';
     const cards = $('#partyCards');
     cards.innerHTML = '';
@@ -186,8 +207,24 @@
         <div class="cm">${esc(a.metric)}${a.stat ? `: <em>${esc(a.stat)}</em>` : ''}</div>
         ${a.workflows ? `<div class="cs">Runs ${a.workflows} workflow${a.workflows === 1 ? '' : 's'} solo</div>` : ''}`;
       el.appendChild(info);
+      if (rotating) {
+        el.classList.add('rot');
+        const tag = document.createElement('div');
+        tag.className = 'ctag';
+        el.appendChild(tag);
+        el.addEventListener('click', () => { swapIn(i, names); markCards(); });
+      }
       cards.appendChild(el);
     });
+    function markCards() {
+      if (!rotating) return;
+      [...cards.children].forEach((el, i) => {
+        const on = lineup.includes(i);
+        el.classList.toggle('on', on);
+        el.querySelector('.ctag').textContent = on ? 'On the boardwalk' : 'Tap to swap in';
+      });
+    }
+    markCards();
 
     // badges: only earned ones exist here
     const grid = $('#badgeGrid');

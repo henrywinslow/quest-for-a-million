@@ -137,3 +137,9 @@ button { font: inherit; color: inherit; }
 .about li { padding: 3px 0 3px 22px; position: relative; }
 .about li::before { content: '▶'; position: absolute; left: 0; top: 7px; font-size: 11px; color: var(--gold); }
 .card img.portrait { width: 84px; height: 84px; flex: none; border: 2px solid #e8ecff; border-radius: 4px; image-rendering: pixelated; }
+.card.rot { cursor: pointer; position: relative; padding-bottom: 24px; }
+.card.rot:not(.on) { opacity: .7; }
+.card.rot:not(.on):hover { opacity: 1; border-color: #e8ecff; }
+.card.rot.on { border-color: var(--gold); }
+.card .ctag { position: absolute; left: 10px; bottom: 5px; font-size: 12px; color: var(--mute); }
+.card.rot.on .ctag { color: var(--gold); }
