@@ -70,14 +70,16 @@
 
   function drawWalkers(t) {
     const f = Math.floor(t / 170) % 4;
-    // the lineup, left to right: the bots on the boardwalk, then Henry. Equal gaps, centered as a group.
-    const keys = [...lineupKeys(), 'hero'];
+    // the lineup, left to right: bots in reverse join order (first to join walks right behind Henry), then Henry.
+    // Gaps are equal between bodies (wings and hats may reach into them); the group is centered.
+    const keys = [...lineupKeys().reverse(), 'hero'];
     const sheets = keys.map((k) => Art.sheet(k));
-    const total = sheets.reduce((w, s) => w + s.fw, 0);
-    const gap = Math.max(12, Math.min(60, (W - total) / (keys.length + 1)));
-    let x = Math.round((W - total - gap * (keys.length - 1)) / 2);
+    const bodyW = sheets.reduce((w, s) => w + s.body[1] - s.body[0], 0);
+    const gap = Math.max(12, Math.min(60, (W - bodyW) / (keys.length + 1)));
+    let bx = Math.round((W - bodyW - gap * (keys.length - 1)) / 2);   // left edge of the next body
     keys.forEach((k, i) => {
       const s = sheets[i];
+      const x = bx - s.body[0];
       if (k === 'hero') {
         drawSheet('hero', f, x, DECK + 12 + (f % 2 ? -5 : 0));
       } else if (s.float) {
@@ -88,7 +90,7 @@
         const pf = (f + i + 1) % 4;
         drawSheet(k, pf, x, DECK + 12 + (pf % 2 ? -5 : 0));
       }
-      x += s.fw + gap;
+      bx += s.body[1] - s.body[0] + gap;
     });
   }
 

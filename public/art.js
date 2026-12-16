@@ -3,7 +3,7 @@
      Each character sheet has 4 marching frames side by side (stand, left leg up, stand, right leg up).
    - Badge icons: if public/img/badges/<icon>.png exists it is used; otherwise a placeholder pixel icon below. */
 
-const SPRITES = {"hero": {"w": 110, "h": 287}, "robots": {"valkyrie": {"w": 238, "h": 278, "float": true, "portrait": true}, "locke": {"w": 126, "h": 266, "portrait": true}, "robo": {"w": 162, "h": 254, "portrait": true}, "steel": {"w": 123, "h": 228}, "android": {"w": 158, "h": 215}, "rusty": {"w": 122, "h": 221}, "red": {"w": 119, "h": 228}, "alien": {"w": 106, "h": 219}, "golem": {"w": 155, "h": 219}, "skeleton": {"w": 112, "h": 220}, "screen": {"w": 122, "h": 225}}};
+const SPRITES = {"hero": {"w": 110, "h": 287, "body": [0, 110]}, "robots": {"valkyrie": {"w": 238, "h": 278, "float": true, "portrait": true, "body": [41, 197]}, "locke": {"w": 126, "h": 266, "portrait": true, "body": [0, 124]}, "robo": {"w": 162, "h": 254, "portrait": true, "body": [0, 162]}, "steel": {"w": 123, "h": 228}, "android": {"w": 158, "h": 215}, "rusty": {"w": 122, "h": 221}, "red": {"w": 119, "h": 228}, "alien": {"w": 106, "h": 219}, "golem": {"w": 155, "h": 219}, "skeleton": {"w": 112, "h": 220}, "screen": {"w": 122, "h": 225}}};
 const ROBOTS = Object.keys(SPRITES.robots);
 
 /* ---------- badge icons (12x12) ---------- */
@@ -98,7 +98,7 @@ const Art = {
   sheet(key) {
     const meta = key === 'hero' ? SPRITES.hero : SPRITES.robots[key] || SPRITES.robots[ROBOTS[0]];
     const img = sheets[key] || sheets[ROBOTS[0]];
-    return { img, fw: meta.w, fh: meta.h, float: !!meta.float, portrait: meta.portrait ? `/img/portrait-${key}.png` : null };
+    return { img, fw: meta.w, fh: meta.h, float: !!meta.float, body: meta.body || [0, meta.w], portrait: meta.portrait ? `/img/portrait-${key}.png` : null };
   },
   sky(k) { return skies[k]; },
   robotFor(cls, i) { return ROBOTS.includes(cls) ? cls : ROBOTS[i % ROBOTS.length]; },
