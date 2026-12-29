@@ -160,6 +160,8 @@
   }
 
   const SFX = {
+    select() { const t = AC.currentTime; tone(sfxGain, 'pulse', hz(88), t, 0.05, 0.08, { a: 0.001, r: 0.02 }); tone(sfxGain, 'pulse', hz(95), t + 0.06, 0.06, 0.08, { a: 0.001, r: 0.03 }); },
+    swap() { const t = AC.currentTime; [83, 88, 95].forEach((n, i) => tone(sfxGain, 'pulse', hz(n), t + i * 0.05, i === 2 ? 0.14 : 0.05, 0.09, { a: 0.001, r: 0.04 })); },
     blip() { tone(sfxGain, 'pulse', hz(84), AC.currentTime, 0.03, 0.06, { a: 0.001, r: 0.01 }); },
     levelup() { playFile('levelup', chipLevelup); },
     chipLevelup() {

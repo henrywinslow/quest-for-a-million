@@ -94,8 +94,9 @@
     });
   }
 
-  /* ---------- who walks the boardwalk: Henry plus up to 3 bots. With more than 3 bots,
-     visitors tap a benched card to swap it in (saved on their device). ---------- */
+  /* ---------- who walks the boardwalk: Henry plus up to 3 bots. With more than 3 bots, visitors
+     swap members the SNES way: pick one card (its finger cursor blinks), then pick another to confirm.
+     Saved on their device. Henry is always on the boardwalk. ---------- */
   const FIELD = 3;
   let lineup = [];                      // party indices on the boardwalk, longest-serving first
   function lineupKeys() { return lineup.map((i) => party[i]).filter(Boolean); }
@@ -105,10 +106,15 @@
     lineup = saved.map((n) => names.indexOf(n)).filter((i) => i >= 0).slice(0, FIELD);
     for (let i = 0; lineup.length < Math.min(FIELD, names.length); i++) if (!lineup.includes(i)) lineup.push(i);
   }
-  function swapIn(i, names) {
-    if (lineup.includes(i)) return;
-    lineup = [...lineup.slice(1), i];
-    localStorage.setItem('quest-lineup', JSON.stringify(lineup.map((j) => names[j])));
+  function saveLineup(names) { localStorage.setItem('quest-lineup', JSON.stringify(lineup.map((j) => names[j]))); }
+  // swap two party members: two on the boardwalk trade places; one on and one off trade spots
+  function swapMembers(a, b, names) {
+    const sa = lineup.indexOf(a), sb = lineup.indexOf(b);
+    if (sa < 0 && sb < 0) return false;
+    if (sa >= 0) lineup[sa] = b;
+    if (sb >= 0) lineup[sb] = a;
+    saveLineup(names);
+    return true;
   }
 
   let ready = false;
@@ -211,20 +217,50 @@
       el.appendChild(info);
       if (rotating) {
         el.classList.add('rot');
+        el.tabIndex = 0;
+        el.setAttribute('role', 'button');
         const tag = document.createElement('div');
         tag.className = 'ctag';
         el.appendChild(tag);
-        el.addEventListener('click', () => { swapIn(i, names); markCards(); });
+        const cur = document.createElement('img');
+        cur.src = '/img/finger.png'; cur.alt = ''; cur.className = 'finger';
+        el.appendChild(cur);
+        el.addEventListener('pointerenter', () => point(i));
+        el.addEventListener('focus', () => point(i));
+        el.addEventListener('click', () => pick(i));
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(i); }
+          else if (ev.key === 'Escape') { picked = null; Sound.sfx('blip'); markCards(); }
+          else if (['ArrowRight', 'ArrowDown'].includes(ev.key)) { ev.preventDefault(); cards.children[(i + 1) % n]?.focus(); }
+          else if (['ArrowLeft', 'ArrowUp'].includes(ev.key)) { ev.preventDefault(); cards.children[(i - 1 + n) % n]?.focus(); }
+        });
       }
       cards.appendChild(el);
     });
+    const n = s.party.length;
+    let picked = null, pointed = null;
+    function point(i) {
+      if (pointed === i) return;
+      pointed = i; Sound.sfx('blip'); markCards();
+    }
+    function pick(i) {
+      pointed = i;
+      if (picked === null) { picked = i; Sound.sfx('select'); }
+      else if (picked === i) { picked = null; Sound.sfx('blip'); }
+      else { swapMembers(picked, i, names) ? Sound.sfx('swap') : Sound.sfx('blip'); picked = null; }
+      markCards();
+    }
     function markCards() {
       if (!rotating) return;
+      cards.classList.add('rotating');
       [...cards.children].forEach((el, i) => {
         const on = lineup.includes(i);
         el.classList.toggle('on', on);
-        el.querySelector('.ctag').textContent = on ? 'On the boardwalk' : 'Tap to swap in';
+        el.classList.toggle('pointed', pointed === i);
+        el.classList.toggle('picked', picked === i);
+        el.querySelector('.ctag').textContent = picked === i ? 'Swap with…' : on ? 'On the boardwalk' : 'In reserve';
       });
+      $('#partyHint').textContent = picked === null ? 'Pick a party member, then pick who to swap them with.' : `Now pick who swaps with ${names[picked]}.`;
     }
     markCards();
 
